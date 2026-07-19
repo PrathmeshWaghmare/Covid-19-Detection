@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>COVID-19 X-Ray Prediction</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(120deg, #e0eafc 0%, #cfdef3 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 500px;
+            margin: 50px auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.12);
+        }
+        h2 {
+            text-align: center;
+            color: #007bff;
+            margin-bottom: 10px;
+        }
+        .info {
+            text-align: center;
+            font-size: 1em;
+            color: #555;
+            margin-bottom: 20px;
+        }
+        input[type="file"] {
+            display: block;
+            margin: 20px auto;
+            border: 1px solid #007bff;
+            border-radius: 4px;
+            padding: 8px;
+            background: #f8f9fa;
+        }
+        button {
+            display: block;
+            margin: 20px auto;
+            padding: 10px 24px;
+            background: linear-gradient(90deg, #007bff 0%, #00c6ff 100%);
+            color: #fff;
+            border: none;
+            border-radius: 24px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,123,255,0.08);
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: linear-gradient(90deg, #0056b3 0%, #007bff 100%);
+        }
+        #preview {
+            display: block;
+            margin: 0 auto 20px auto;
+            max-width: 100%;
+            max-height: 250px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        #result {
+            text-align: center;
+            font-size: 1.2em;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+        .result-normal { color: #28a745; }
+        .result-viral { color: #ffc107; }
+        .result-covid { color: #dc3545; }
+        .spinner {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #007bff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>COVID-19 X-Ray Prediction</h2>
+        <div class="info">
+            <span>Upload a chest X-ray image to detect if it is <b>Normal</b>, <b>Viral Pneumonia</b>, or <b>COVID-19</b>.</span><br>
+            <span style="font-size:0.95em;">Powered by Deep Learning (ResNet18)</span>
+            <div id="confidence" style="margin-top:10px; color:#007bff; font-weight:bold; display:none;">Prediction Confidence: <span id="confidence-value">--</span>%</div>
+        </div>
+        <form id="uploadForm" class="interactive-form">
+            <label for="imageInput" class="custom-label">Upload X-Ray Image:</label>
+            <input type="file" id="imageInput" name="image" accept="image/*" required title="Select an X-Ray image to upload" placeholder="Choose image file">
+            <img id="preview" src="#" alt="Image Preview" style="display:none;" />
+            <button type="submit">Predict</button>
+        </form>
+        <div id="result"></div>
+        <div id="suggestion" class="suggestion-box" style="display:none;"></div>
+    </div>
+    <script>
+        // Set model accuracy (example: 95.2%)
+    // Hide model accuracy, show confidence per image
+
+        // Image preview
+        document.getElementById('imageInput').onchange = function(e) {
+            const file = e.target.files[0];
+            const preview = document.getElementById('preview');
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(evt) {
+                    preview.src = evt.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            } else {
+                preview.src = '#';
+                preview.style.display = 'none';
+            }
+        };
+
+        document.getElementById('uploadForm').onsubmit = async function(e) {
+            e.preventDefault();
+            const fileInput = document.getElementById('imageInput');
+            if (!fileInput.files.length) return;
+            const formData = new FormData();
+            formData.append('image', fileInput.files[0]);
+            const resultDiv = document.getElementById('result');
+            const suggestionDiv = document.getElementById('suggestion');
+            resultDiv.innerHTML = '<span class="spinner"></span> <span>Predicting...</span>';
+            suggestionDiv.style.display = 'none';
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+                let label = '';
+                let resultClass = '';
+                let suggestion = '';
+                let confidence = '--';
+                if (data.confidence !== undefined) {
+                    confidence = (data.confidence * 100).toFixed(1);
+                    document.getElementById('confidence-value').textContent = confidence;
+                    document.getElementById('confidence').style.display = 'block';
+                } else {
+                    document.getElementById('confidence').style.display = 'none';
+                }
+                if (data.prediction === 0) {
+                    label = 'Normal';
+                    resultClass = 'result-normal';
+                    suggestion = `<ul style='text-align:left; color:#28a745; font-size:1em;'>
+                        <li>Maintain a healthy lifestyle with regular exercise.</li>
+                        <li>Eat a balanced diet and stay hydrated.</li>
+                        <li>Continue regular health checkups.</li>
+                    </ul>`;
+                }
+                else if (data.prediction === 1) {
+                    label = 'Viral Pneumonia';
+                    resultClass = 'result-viral';
+                    suggestion = `<ul style='text-align:left; color:#ffc107; font-size:1em;'>
+                        <li>Consult a doctor for proper medication and care.</li>
+                        <li>Get plenty of rest and fluids.</li>
+                        <li>Monitor symptoms and seek help if they worsen.</li>
+                        <li>Practice good hygiene to prevent spread.</li>
+                    </ul>`;
+                }
+                else if (data.prediction === 2) {
+                    label = 'COVID-19';
+                    resultClass = 'result-covid';
+                    suggestion = `<ul style='text-align:left; color:#007bff; font-size:1em;'>
+                        <li>Consult a healthcare professional immediately.</li>
+                        <li>Isolate yourself to prevent spreading the virus.</li>
+                        <li>Monitor your symptoms and seek emergency care if you have trouble breathing.</li>
+                        <li>Stay hydrated and rest as much as possible.</li>
+                        <li>Follow local health guidelines and inform close contacts.</li>
+                    </ul>`;
+                }
+                else {
+                    label = 'Unknown';
+                    resultClass = '';
+                }
+                resultDiv.innerHTML = `<span class="${resultClass}">Prediction: ${label}</span>`;
+                if (suggestion) {
+                    let diseaseName = label === 'Normal' ? 'Health Tips' : `Suggestions for ${label}`;
+                    suggestionDiv.innerHTML = `<div style='background:#eaf6ff; border-left:4px solid #007bff; padding:16px; border-radius:8px; margin-top:20px;'><b>${diseaseName}:</b>${suggestion}</div>`;
+                    suggestionDiv.style.display = 'block';
+                }
+            } catch (err) {
+                resultDiv.innerHTML = '<span style="color:#dc3545;">Error: ' + err + '</span>';
+            }
+        };
+    </script>
+</body>
+</html>

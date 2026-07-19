@@ -1,0 +1,6 @@
+venv/
+COVID-19 Radiography Database/
+uploads/
+__pycache__/
+.ipynb_checkpoints/
+*.pyc

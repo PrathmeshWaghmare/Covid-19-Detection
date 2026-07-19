@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Camera Viewer</title>
+    <style>
+        body { background: #222; color: #fff; font-family: Arial, sans-serif; }
+        .container { max-width: 600px; margin: 40px auto; background: #333; padding: 30px; border-radius: 12px; box-shadow: 0 4px 24px rgba(0,0,0,0.3); }
+        h2 { text-align: center; margin-bottom: 20px; }
+        video { display: block; margin: 0 auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.2); max-width: 100%; }
+        .info { text-align: center; margin-top: 20px; font-size: 1em; color: #aaa; }
+        .copy-link { display: block; margin: 20px auto; padding: 10px 20px; background: #007bff; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 1em; }
+        .copy-link:hover { background: #0056b3; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Live Camera Viewer</h2>
+        <video id="video" autoplay playsinline></video>
+        <div class="info">Allow camera access to view your live feed.<br>Share this link to let others view your camera (on the same network).</div>
+        <button class="copy-link" onclick="copyLink()">Copy Shareable Link</button>
+        <div id="copied" style="text-align:center; color:#28a745; display:none;">Link copied!</div>
+    </div>
+    <script>
+        // Camera access
+        navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+            .then(function(stream) {
+                document.getElementById('video').srcObject = stream;
+            })
+            .catch(function(err) {
+                alert('Camera access denied or not available: ' + err);
+            });
+        // Copy link
+        function copyLink() {
+            const link = window.location.href;
+            navigator.clipboard.writeText(link).then(function() {
+                document.getElementById('copied').style.display = 'block';
+                setTimeout(function(){ document.getElementById('copied').style.display = 'none'; }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>

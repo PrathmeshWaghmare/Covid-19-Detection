@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Remote Camera Streaming (WebRTC)</title>
+    <style>
+        body { background: #222; color: #fff; font-family: Arial, sans-serif; }
+        .container { max-width: 700px; margin: 40px auto; background: #333; padding: 30px; border-radius: 12px; box-shadow: 0 4px 24px rgba(0,0,0,0.3); }
+        h2 { text-align: center; margin-bottom: 20px; }
+        video { display: block; margin: 0 auto 20px auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.2); max-width: 100%; }
+        .info { text-align: center; margin-bottom: 20px; font-size: 1em; color: #aaa; }
+        .btn { display: block; margin: 10px auto; padding: 10px 20px; background: #007bff; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 1em; }
+        .btn:hover { background: #0056b3; }
+        textarea { width: 100%; height: 60px; margin: 10px 0; border-radius: 6px; border: 1px solid #555; background: #222; color: #fff; padding: 8px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Remote Camera Streaming (WebRTC Demo)</h2>
+        <div class="info">Share your camera with another user by exchanging connection codes below.<br>Both users must open this page and exchange their codes.</div>
+        <video id="localVideo" autoplay muted playsinline></video>
+        <video id="remoteVideo" autoplay playsinline></video>
+        <button class="btn" onclick="startCamera()">Start Camera</button>
+        <div style="margin-top:20px;">
+            <label>Offer/Answer (copy and send to other user):</label>
+            <textarea id="offerAnswer"></textarea>
+            <button class="btn" onclick="setRemoteDesc()">Set Remote Description</button>
+        </div>
+        <div style="margin-top:10px;">
+            <label>ICE Candidates (copy and send to other user):</label>
+            <textarea id="iceCandidates"></textarea>
+            <button class="btn" onclick="addIceCandidate()">Add ICE Candidate</button>
+        </div>
+    </div>
+    <script>
+        let localStream;
+        let peerConnection;
+        let iceCandidates = [];
+        const configuration = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+
+        function startCamera() {
+            navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+                .then(function(stream) {
+                    localStream = stream;
+                    document.getElementById('localVideo').srcObject = stream;
+                    setupPeer();
+                })
+                .catch(function(err) {
+                    alert('Camera access denied or not available: ' + err);
+                });
+        }
+
+        function setupPeer() {
+            peerConnection = new RTCPeerConnection(configuration);
+            localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
+            peerConnection.ontrack = function(event) {
+                document.getElementById('remoteVideo').srcObject = event.streams[0];
+            };
+            peerConnection.onicecandidate = function(event) {
+                if (event.candidate) {
+                    iceCandidates.push(event.candidate);
+                    document.getElementById('iceCandidates').value = JSON.stringify(iceCandidates);
+                }
+            };
+        }
+
+        // Create offer
+        async function createOffer() {
+            const offer = await peerConnection.createOffer();
+            await peerConnection.setLocalDescription(offer);
+            document.getElementById('offerAnswer').value = JSON.stringify(peerConnection.localDescription);
+        }
+
+        // Create answer
+        async function createAnswer() {
+            const answer = await peerConnection.createAnswer();
+            await peerConnection.setLocalDescription(answer);
+            document.getElementById('offerAnswer').value = JSON.stringify(peerConnection.localDescription);
+        }
+
+        // Set remote description
+        async function setRemoteDesc() {
+            const desc = JSON.parse(document.getElementById('offerAnswer').value);
+            await peerConnection.setRemoteDescription(new RTCSessionDescription(desc));
+            if (desc.type === 'offer') {
+                createAnswer();
+            }
+        }
+
+        // Add ICE candidate
+        async function addIceCandidate() {
+            const candidates = JSON.parse(document.getElementById('iceCandidates').value);
+            for (const candidate of candidates) {
+                await peerConnection.addIceCandidate(new RTCIceCandidate(candidate));
+            }
+        }
+
+        // Start as caller or receiver
+        // Caller: startCamera() -> createOffer() -> send offer to receiver
+        // Receiver: startCamera() -> setRemoteDesc(offer) -> createAnswer() -> send answer to caller
+        // Both: exchange ICE candidates
+        window.startCamera = function() {
+            startCamera();
+            setTimeout(createOffer, 2000);
+        };
+        window.setRemoteDesc = setRemoteDesc;
+        window.addIceCandidate = addIceCandidate;
+    </script>
+</body>
+</html>
