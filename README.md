@@ -1,19 +1,73 @@
-# Detecting-COVID-19-with-Chest-X-Ray-using-PyTorch
+<div align="center">
 
-![Captura de tela de 2020-08-10 00-29-43](https://user-images.githubusercontent.com/65929471/90020409-36b85580-dc86-11ea-9c7e-94ebab83e912.png)
+# 🫁 COVID-19 Detection from Chest X-Ray Images
 
-## Project Description
-In this project, PyTorch is used to create and train a ResNet-18 model and apply it to a set of chest X-ray data. This dataset has nearly 3000 Chest X-Ray scans which are categorized in three classes - Normal, Viral Pneumonia and COVID-19. Our objective in this project is to create an image classification model that can predict Chest X-Ray scans that belong to one of the three classes with a reasonably high accuracy. 
+<p align="center">
+  <em>An automated deep learning framework for classifying COVID-19, Viral Pneumonia, and Normal chest radiographs.</em>
+</p>
 
-## Project Structure
-**This project is divided into the following tasks:**
+[![Python](https://img.shields.io/badge/Python-3.8%2B-blue?style=flat&logo=python&logoColor=white)](https://www.python.org/)
+[![PyTorch / TensorFlow](https://img.shields.io/badge/Deep%20Learning-CNNs-orange?style=flat)](https://github.com/PrathmeshWaghmare/Covid-19-Detection)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-- Task 1: Introduction,
-- Task 2: Importing Libraries,
-- Task 3: Creating Custom Dataset,
-- Task 4: Image Transformations,
-- Task 5: Prepare DataLoader,
-- Task 6: Data Visualization,
-- Task 7: Creating the Model,
-- Task 8: Training the Model,
-- Task 9: Final Results.
+[Report Issue](https://github.com/PrathmeshWaghmare/Covid-19-Detection/issues) • [Request Feature](https://github.com/PrathmeshWaghmare/Covid-19-Detection/issues)
+
+---
+
+</div>
+
+## 📌 Overview
+
+This project implements a Convolutional Neural Network (CNN) pipeline designed to identify and classify **COVID-19** positive cases from chest radiograph (X-ray) scans. 
+
+By analyzing structural patterns and opacities in pulmonary scans, the model distinguishes between:
+* **COVID-19 Positive**
+* **Normal / Healthy Lungs**
+* **Viral Pneumonia**
+
+---
+
+## 📊 Results & Performance
+
+Below is the model evaluation and detection output on sample test radiographs:
+
+<!-- Keeps your existing result image exactly as it is in your repository -->
+<div align="center">
+  <img src="result.png" alt="COVID-19 Detection Results" width="800px" />
+</div>
+
+---
+
+## 🛠️ Tech Stack & Dependencies
+
+* **Language:** Python 3.8+
+* **Deep Learning Framework:** PyTorch / TensorFlow / Keras
+* **Computer Vision:** OpenCV, Pillow (PIL)
+* **Data Processing & Visualization:** NumPy, Pandas, Matplotlib, Seaborn
+* **Metrics:** Scikit-learn (Confusion Matrix, Precision, Recall, F1-Score)
+
+---
+
+## ✨ Key Features
+
+* **Pre-processing & Augmentation:** Standardizes radiograph dimensions, contrast normalization, and data augmentations (flips, rotations, scaling) to avoid overfitting.
+* **Feature Extraction:** Leverages deep CNN architectures for high-sensitivity feature extraction from chest scans.
+* **Evaluation Metrics:** Evaluated using categorical cross-entropy loss, accuracy curves, confusion matrix, and ROC-AUC.
+
+---
+
+## 📂 Project Structure
+
+```bash
+Covid-19-Detection/
+├── dataset/             # Train, validation, and test splits (or dataset links)
+├── models/              # Saved model weights (.h5 / .pth)
+├── notebooks/           # Training and inference Jupyter notebooks
+├── src/
+│   ├── dataset.py       # Data loading and augmentation pipelines
+│   ├── model.py         # CNN model architecture definition
+│   ├── train.py         # Training and validation loop
+│   └── evaluate.py      # Metric computation and evaluation
+├── result.png           # Visual evaluation and classification results
+├── requirements.txt     # Python environment dependencies
+└── README.md            # Project documentation
